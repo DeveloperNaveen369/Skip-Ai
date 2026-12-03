@@ -60,22 +60,11 @@ public class OpenRouterManager {
                                     +"}"
                                     +"]"
                                     +"}";
-                    Log.d(
-                            "Prompt",
-                            prompt
-                    );
-                    Log.d("json body ", jsonBody);
-
-                    OutputStream outputStream = connection.getOutputStream();
+OutputStream outputStream = connection.getOutputStream();
                     outputStream.write(jsonBody.getBytes());
                     outputStream.flush();
                     outputStream.close();
-                    Log.d(
-                            "Prompt",
-                            prompt
-                    );
-                    Log.d("json body ", jsonBody);
-                    int responseCode = connection.getResponseCode();
+int responseCode = connection.getResponseCode();
 
 
                     Log.d("Response Code", String.valueOf(responseCode));
@@ -95,14 +84,12 @@ public class OpenRouterManager {
                     String line;
                     while((line=reader.readLine())!=null) response.append(line);
                     String result = response.toString();
-                    Log.d("Ai response ", result);
                     if(responseCode==200){
                         JSONObject jsonObject = new JSONObject(result);
                         JSONArray choices = jsonObject.getJSONArray("choices");
                         JSONObject choice =  choices.getJSONObject(0);
                         JSONObject message = choice.getJSONObject("message");
                         String respons = message.getString("content");
-                        Log.d("Ai response is ", respons);
                         new Handler(
 
                                 Looper.getMainLooper()
