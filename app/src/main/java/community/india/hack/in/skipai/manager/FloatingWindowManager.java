@@ -200,6 +200,7 @@ public class FloatingWindowManager {
         write_btn.setOnClickListener(v->{
             write = true;
             requestAiResponse(AiOptions.ASK_AI);
+
         });
 
         Selected_text_view.setOnTouchListener((v,event)->{
@@ -344,7 +345,7 @@ public class FloatingWindowManager {
                     bottom_view.setVisibility(View.VISIBLE);
                     currentWindowState = WindowState.OPCTIONS;
                     hideFloatingWindow();
-
+                    write = false;
                     return;
                 }
 

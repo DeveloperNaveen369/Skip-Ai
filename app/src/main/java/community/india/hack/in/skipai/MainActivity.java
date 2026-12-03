@@ -39,6 +39,7 @@ import org.jetbrains.annotations.NotNull;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
 
 import community.india.hack.in.skipai.manager.AiManager;
 import community.india.hack.in.skipai.manager.OfflineAiManager;
@@ -62,6 +63,8 @@ public class MainActivity extends AppCompatActivity {
     LinearLayout down_cont,mode_cont;
     SwitchMaterial switchMaterial;
     View AccessibilityDialog;
+    ArrayList<ModelOption> modelOptions = new ArrayList<>();
+    public static String modelUrl;
 
 
 
@@ -207,7 +210,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         github_btn.setOnClickListener(v->{
-            Intent intent = new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/india-hack-in-owner"));
+            Intent intent = new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/DeveloperNaveen369/Skip-Ai"));
             startActivity(intent);
         });
         issue_btn.setOnClickListener(v->{
@@ -226,56 +229,142 @@ public class MainActivity extends AppCompatActivity {
             spinner.setSelection(pos);
         }
 
-        download_model.setOnClickListener(v->{
-            download_model.setEnabled(false);
-            download_model.setVisibility(View.GONE);
-            download_progress_bar.setVisibility(View.VISIBLE);
 
+        download_model.setOnClickListener(v -> {
 
-            String modelUrl = "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf?download=true";
+            // Prevent duplicate entries whenever the dialog opens
+            modelOptions.clear();
 
-            OfflineModelDownloader downloader = new OfflineModelDownloader(this);
-            downloader.download(modelUrl, new OfflineModelDownloader.DownloadListner() {
-                @Override
-                public void onProgress(int percent) {
-                    download_progress_bar.setProgress(percent);
-                    download_per.setText(percent+"%");
+            modelOptions.add(new ModelOption(
+                    "Qwen2.5-0.5B",
+                    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf?download=true",
+                    "470 MB"
+            ));
 
-                }
+            modelOptions.add(new ModelOption(
+                    "Qwen3-0.6B (Recommend)",
+                    "https://huggingface.co/QuantFactory/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B.Q4_K_M.gguf?download=true",
+                    "462 MB"
+            ));
 
-                @Override
-                public Runnable onComplete(File file) {
-                    runOnUiThread(()->{
-                        download_progress_bar.setProgress(100);
-                        download_per.setText("100%");
-                        download_model.setText("Model Downloaded");
+            modelOptions.add(new ModelOption(
+                    "GRAFT-1B",
+                    "https://huggingface.co/SmallAICreator/GRAFT-1B/resolve/main/GRAFT-1B-SysPrompt-Q6_K.gguf?download=true",
+                    "926 MB"
+            ));
+
+            modelOptions.add(new ModelOption(
+                    "GMiDo-1B",
+                    "https://huggingface.co/SmallAICreator/GMiDo-1B/resolve/main/GMiDo-1B-Q6_K.gguf",
+                    "926 MB"
+            ));
+
+            modelOptions.add(new ModelOption(
+                    "Qwen2.5-1.5B",
+                    "https://huggingface.co/tensorblock/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q3_K_M.gguf",
+                    "786 MB"
+            ));
+
+            String[] modelNames = new String[modelOptions.size()];
+
+            for (int i = 0; i < modelOptions.size(); i++) {
+                ModelOption model = modelOptions.get(i);
+                modelNames[i] = model.name + "  •  " + model.size;
+            }
+
+            new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("Select AI Model")
+                    .setItems(modelNames, (dialog, which) -> {
+
+                        ModelOption selectedModel = modelOptions.get(which);
+
+                        // Set selected URL
+                        modelUrl = selectedModel.url;
+
+                        // Start download UI only after selection
                         download_model.setEnabled(false);
-                        download_model.setVisibility(View.VISIBLE);
-                        Log.d("OfflineMOdel", "onComplete: download completed ");
-                        user.setOfflinemode(true);
-                        switchMaterial.setChecked(true);
-                        launch_chat.setVisibility(View.VISIBLE);
-                        mode_cont.setVisibility(View.VISIBLE);
-                        down_cont.setVisibility(View.GONE);
-                        user.setModelDownloaded(true);
-                    });
+                        download_model.setVisibility(View.GONE);
 
-                    return null;
-                }
+                        download_progress_bar.setProgress(0);
+                        download_progress_bar.setVisibility(View.VISIBLE);
+                        download_per.setText("0%");
+                        download_per.setVisibility(View.VISIBLE);
 
-                @Override
-                public void onError(Exception e) {
-                    download_model.setEnabled(true);
-                    download_progress_bar.setVisibility(View.GONE);
-                    download_per.setVisibility(View.GONE);
-                    Log.e(
-                            "OfflineModelDownload",
-                            "Download failed",
-                            e
-                    );
-                }
-            });
+                        OfflineModelDownloader downloader =
+                                new OfflineModelDownloader(MainActivity.this);
+
+                        downloader.download(modelUrl,
+                                new OfflineModelDownloader.DownloadListner() {
+
+                                    @Override
+                                    public void onProgress(int percent) {
+                                        runOnUiThread(() -> {
+                                            download_progress_bar.setProgress(percent);
+                                            download_per.setText(percent + "%");
+                                        });
+                                    }
+
+                                    @Override
+                                    public Runnable onComplete(File file) {
+
+                                        runOnUiThread(() -> {
+
+                                            download_progress_bar.setProgress(100);
+                                            download_per.setText("100%");
+
+                                            download_model.setText("Model Downloaded");
+                                            download_model.setEnabled(false);
+                                            download_model.setVisibility(View.VISIBLE);
+
+                                            Log.d("OfflineModel", "Download completed: "
+                                                    + file.getAbsolutePath());
+
+                                            user.setOfflinemode(true);
+                                            user.setModelDownloaded(true);
+
+                                            switchMaterial.setEnabled(true);
+                                            switchMaterial.setChecked(true);
+
+                                            text_mode_local.setTextColor(Color.RED);
+                                            text_mode_api.setTextColor(Color.RED);
+
+                                            launch_chat.setVisibility(View.VISIBLE);
+                                            mode_cont.setVisibility(View.VISIBLE);
+                                            down_cont.setVisibility(View.GONE);
+                                        });
+
+                                        return null;
+                                    }
+
+                                    @Override
+                                    public void onError(Exception e) {
+
+                                        runOnUiThread(() -> {
+
+                                            Log.e("OfflineModelDownload",
+                                                    "Download failed", e);
+
+                                            download_model.setEnabled(true);
+                                            download_model.setText("Download Model");
+                                            download_model.setVisibility(View.VISIBLE);
+
+                                            download_progress_bar.setProgress(0);
+                                            download_progress_bar.setVisibility(View.GONE);
+                                            download_per.setVisibility(View.GONE);
+
+                                            Toast.makeText(
+                                                    MainActivity.this,
+                                                    "Download failed. Please try again.",
+                                                    Toast.LENGTH_LONG
+                                            ).show();
+                                        });
+                                    }
+                                });
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
         });
+
 
         findViewById(R.id.test_ai).setOnClickListener(v->{
             OfflineAiManager offlineAiManager = new OfflineAiManager(this);

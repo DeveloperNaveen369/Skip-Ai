@@ -446,6 +446,8 @@
                                 android:layout_height="wrap_content"
                                 android:scaleX="1.25"
                                 android:scaleY="1.25"
+                                android:layout_marginHorizontal="3dp"
+                                android:paddingHorizontal="5dp"
                                 app:thumbTint="@color/white"
                                 app:trackTint="@color/orange" />
 
@@ -476,7 +478,7 @@
                             android:id="@+id/download_model_btn"
                             android:layout_width="match_parent"
                             android:layout_height="54dp"
-                            android:text="Download Qwen 2.5"
+                            android:text="Download Local Model"
                             android:textColor="@color/orange"
                             android:textSize="15sp"
                             android:textStyle="bold"

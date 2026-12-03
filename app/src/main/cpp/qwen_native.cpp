@@ -22,6 +22,8 @@ struct ChatSession {
     int n_past = 0;
 };
 
+
+
 static std::unordered_map<std::string, ChatSession> g_chatSessions;
 
 
@@ -335,13 +337,14 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeGenerate(
      * Qwen chat format.
      */
     std::string formatted_prompt =
-            "<|im_start|>system\n"
-            "You are a helpful assistant.\n"
-            "<|im_end|>\n"
-            "<|im_start|>user\n" +
-            std::string(prompt_text) +
-            "\n<|im_end|>\n"
-            "<|im_start|>assistant\n";
+        "<|im_start|>system\n"
+        "You are a helpful assistant.\n"
+        "<|im_end|>\n"
+        "<|im_start|>user\n" +
+        std::string(prompt_text) +
+        " /no_think\n"
+        "<|im_end|>\n"
+        "<|im_start|>assistant\n";
 
 
     const llama_vocab *vocab =
@@ -834,6 +837,14 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeChatGenerate(
         jstring message,
         jstring history,
         jobject callback) {
+                const char* version = llama_version();
+
+__android_log_print(
+        ANDROID_LOG_INFO,
+        "QwenNative",
+        "llama.cpp version: %s",
+        version
+);
 
     if (g_generating.exchange(true)) {
         sendError(
@@ -1245,9 +1256,10 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeChatGenerate(
         std::string userPrompt =
                 "<|im_start|>user\n" +
                 std::string(message_text) +
-                "\n<|im_end|>\n"
+                " /no_think\n<|im_end|>\n"
                 "<|im_start|>assistant\n";
 
+                
         std::vector<llama_token> tokens(256);
 
         int n_tokens =

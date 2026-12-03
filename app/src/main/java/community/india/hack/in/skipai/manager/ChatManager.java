@@ -203,7 +203,11 @@ public class ChatManager {
                     .append(role)
                     .append("\n");
 
-            prompt.append(message.getContent());
+            if (message.getRole() == ChatMessages.Role.USER) {
+                prompt.append(message.getContent()).append(" /no_think");
+            } else {
+                prompt.append(message.getContent());
+            }
 
             prompt.append("\n<|im_end|>\n");
         }

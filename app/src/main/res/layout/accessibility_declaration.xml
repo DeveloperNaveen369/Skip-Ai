@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-
+        android:background="@color/black"
         android:padding="24dp">
 
         <!-- Icon Header -->
@@ -32,6 +32,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
+            android:textColor="@color/white"
             android:text="Why Skip AI uses Accessibility Service"
             android:textAppearance="?attr/textAppearanceTitleLarge"
             android:textStyle="bold" />
@@ -41,18 +42,19 @@
             android:id="@+id/tvPurpose"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+
             android:layout_marginTop="12dp"
             android:text="Skip AI uses Android's Accessibility Service to detect when you select text in other apps. This lets you access Ask AI, Summarize, Simplify, and Translate directly over your selected text."
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            android:textColor="@color/white" />
 
         <!-- Features / Capabilities -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="?attr/colorSurfaceContainerHigh"
             android:orientation="vertical"
+
             android:padding="12dp">
 
             <TextView
@@ -60,7 +62,7 @@
                 android:layout_height="wrap_content"
                 android:text="• Show quick actions on text selection"
                 android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnSurface" />
+                android:textColor="@color/white" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -68,7 +70,7 @@
                 android:layout_marginTop="4dp"
                 android:text="• Process text on-device or via cloud AI provider"
                 android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnSurface" />
+                android:textColor="@color/white" />
         </LinearLayout>
 
         <!-- Privacy & Security Assurance Box -->

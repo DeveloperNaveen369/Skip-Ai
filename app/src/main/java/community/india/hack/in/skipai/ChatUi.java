@@ -64,12 +64,14 @@ public class ChatUi extends AppCompatActivity {
     public Boolean cureentisEmpty;
     ImageView imageView ;
     LottieAnimationView lottieView;
+    private MarkDownManager markDownManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_chat_ui);
+        markDownManager = new MarkDownManager(this);
 
         promptInput = findViewById(R.id.prompt_input);
         messageScrollview = findViewById(R.id.message_scrollView);
@@ -190,7 +192,7 @@ public class ChatUi extends AppCompatActivity {
 //                Toast.makeText(this, "view- "+messages.getContent(), Toast.LENGTH_SHORT).show();
             } else {
                 TextView aiView = addAiResponseView();
-                aiView.setText(messages.getContent());
+                markDownManager.show(messages.getContent(), aiView);
 //                Toast.makeText(this, "view- "+messages.getContent(), Toast.LENGTH_SHORT).show();
             }
         }
@@ -221,6 +223,7 @@ public class ChatUi extends AppCompatActivity {
 
         // 2. Prepare AI Response View (No Bubble, Left Aligned, Plain White Text)
         TextView responseView = addAiResponseView();
+        StringBuilder responseBuffer = new StringBuilder();
 
         chatController.sendMessage(message, new ChatController.Callback() {
             @Override
@@ -229,7 +232,8 @@ public class ChatUi extends AppCompatActivity {
                 runOnUiThread(() -> {
                     lottieView.cancelAnimation();
                     linearLayout.removeView(lottieView);
-                    responseView.append(token);
+                    responseBuffer.append(token);
+                    markDownManager.show(responseBuffer.toString(), responseView);
                     scrollToBottom();
 
                 });
@@ -237,7 +241,12 @@ public class ChatUi extends AppCompatActivity {
 
             @Override
             public void onSuccess(String response) {
-                enableSendBtn();
+                runOnUiThread(() -> {
+                    // Render the final complete Markdown response as the canonical result.
+                    markDownManager.show(response, responseView);
+                    scrollToBottom();
+                    enableSendBtn();
+                });
             }
 
             @Override
@@ -339,21 +348,23 @@ public class ChatUi extends AppCompatActivity {
         menu.clear();
         navigationView.inflateMenu(R.menu.drawer_menu);
 
-
+        // These maps must always describe only the currently visible drawer items.
         drawerChatIds.clear();
         chatDrawerIds.clear();
 
-       // menu.add(R.id.chat_group, NEW_CHAT_ID, Menu.NONE, "Create New Chat +");
-
         for (Chat chat : chatManager.getChats()) {
             int menuId = View.generateViewId();
-
             MenuItem menuItem = menu.add(R.id.chat_group, menuId, Menu.NONE, chat.getTitle());
             menuItem.setCheckable(true);
+
             drawerChatIds.put(menuId, chat.getId());
             chatDrawerIds.put(chat.getId(), menuId);
         }
+
         MarkActiveChat();
+
+        // Menu item views are created after the menu is populated.
+        setupMenuLongClick();
     }
 
     private void MarkActiveChat() {
@@ -371,92 +382,90 @@ public class ChatUi extends AppCompatActivity {
 
     }
     private void showOrangeOptionsPopup(View anchorView, MenuItem menuItem) {
-        // 1. Inflate the custom XML layout (dialog_drawer_item_options.xml)
         View customView = LayoutInflater.from(this).inflate(R.layout.menu_dialog, null);
 
-        // 2. Create the PopupWindow with wrap_content dimensions
         PopupWindow popupWindow = new PopupWindow(
                 customView,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                true // Enables touch outside dismiss behavior
+                true
         );
-
-        // 3. Configure window visuals & elevation
         popupWindow.setElevation(16f);
         popupWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 
-        // 4. Bind view elements inside the custom layout
         MaterialButton btnRename = customView.findViewById(R.id.btn_rename);
         MaterialButton btnDelete = customView.findViewById(R.id.btn_delete);
 
-        // 5. Handle Rename button click
         btnRename.setOnClickListener(v -> {
             popupWindow.dismiss();
-//            showRenameDialog(menuItem);
+            // TODO: Open the rename dialog here.
         });
 
-        // 6. Handle Delete button click
-         btnDelete.setOnClickListener(v -> {
+        btnDelete.setOnClickListener(v -> {
+            String selectedChatId = drawerChatIds.get(menuItem.getItemId());
+            if (selectedChatId == null) {
+                popupWindow.dismiss();
+                Toast.makeText(this, "Chat not found. Refresh the drawer and try again.",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
 
-            Chat chat_n = chatManager.getActiveChat();
-//            Toast.makeText(this, ""+drawerChatIds.get(menuItem.getItemId()), Toast.LENGTH_SHORT).show();
-            if (chat_n.getId()==drawerChatIds.get(menuItem.getItemId())){
-                chatManager.deleteChat(drawerChatIds.get(menuItem.getItemId()));
+            Chat activeChat = chatManager.getActiveChat();
+            boolean deletingActiveChat = activeChat != null
+                    && activeChat.getId().equals(selectedChatId);
+
+            // Delete the selected chat, not whichever chat happens to be active.
+            chatManager.deleteChat(selectedChatId);
+
+            // If the active chat was deleted, move to a fresh chat.
+            if (deletingActiveChat) {
                 chatManager.createNewChat();
-//                loadChatsIntoDrawer();
-//                loadActiveChats();
-                drawerLayout.closeDrawer(GravityCompat.START);
-
-            }else{
-                chatManager.deleteChat(drawerChatIds.get(menuItem.getItemId()));
             }
 
-            Menu menu = navigationView.getMenu();
-            menu.clear();
-            navigationView.inflateMenu(R.menu.drawer_menu);
-
-
-//            drawerChatIds.clear();
-//            chatDrawerIds.clear();
-
-            // menu.add(R.id.chat_group, NEW_CHAT_ID, Menu.NONE, "Create New Chat +");
-
-            for (Chat chat : chatManager.getChats()) {
-                int menuId = View.generateViewId();
-
-                MenuItem menuItems = menu.add(R.id.chat_group, menuId, Menu.NONE, chat.getTitle());
-                menuItems.setCheckable(true);
-                drawerChatIds.put(menuId, chat.getId());
-                chatDrawerIds.put(chat.getId(), menuId);
-            }
+            // Rebuild both the visible menu and its ID maps in one place.
+            loadChatsIntoDrawer();
             loadActiveChats();
             MarkActiveChat();
 
-//            Toast.makeText(this, ""+chat_n.getId(), Toast.LENGTH_SHORT).show();
-
             popupWindow.dismiss();
-//            showDeleteConfirmation(menuItem);
-        });
-
-        // 7. Show popup anchored to the long-clicked navigation view item
-        // (xOffset and yOffset adjust alignment relative to drawer item bounds)
-        popupWindow.showAsDropDown(anchorView, 100, -anchorView.getHeight() / 2);
-    }
-    private void setupMenuLongClick() {
-        navigationView.post(() -> {
-            for (int i = 0; i < navigationView.getMenu().size(); i++) {
-                MenuItem menuItem = navigationView.getMenu().getItem(i);
-                View itemView = navigationView.findViewById(menuItem.getItemId());
-
-                if (itemView != null) {
-                    itemView.setOnLongClickListener(v -> {
-                        // Show the custom orange step 2 layout
-                        showOrangeOptionsPopup(v, menuItem);
-                        return true; // Return true to consume long click event
-                    });
-                }
+            if (deletingActiveChat) {
+                drawerLayout.closeDrawer(GravityCompat.START);
             }
         });
+
+        popupWindow.showAsDropDown(anchorView, 100, -anchorView.getHeight() / 2);
+    }
+
+    private void setupMenuLongClick() {
+        navigationView.post(() -> {
+            attachLongClickListeners(navigationView.getMenu());
+        });
+    }
+
+    /**
+     * NavigationView menu items can be nested inside groups/submenus.
+     * Walk every item so dynamically recreated chat entries also get a listener.
+     */
+    private void attachLongClickListeners(Menu menu) {
+        for (int i = 0; i < menu.size(); i++) {
+            MenuItem menuItem = menu.getItem(i);
+
+            if (menuItem.hasSubMenu()) {
+                attachLongClickListeners(menuItem.getSubMenu());
+            }
+
+            // Only chat rows have an entry in drawerChatIds.
+            if (!drawerChatIds.containsKey(menuItem.getItemId())) {
+                continue;
+            }
+
+            View itemView = navigationView.findViewById(menuItem.getItemId());
+            if (itemView != null) {
+                itemView.setOnLongClickListener(v -> {
+                    showOrangeOptionsPopup(v, menuItem);
+                    return true;
+                });
+            }
+        }
     }
 }
