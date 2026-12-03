@@ -98,5 +98,4 @@ dependencies {
 //    implementation("dev.ffmpegkit-maintained:llama-android:0.1.1")
 
     implementation("com.airbnb.android:lottie:6.4.0")
-    implementation("com.google.mediapipe:tasks-genai:0.10.24")
 }
