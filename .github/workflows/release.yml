@@ -1,6 +1,6 @@
 name: Build Signed Release APK + AAB
 
-on:
+'on':
   workflow_dispatch:
 
 jobs:
@@ -31,23 +31,13 @@ jobs:
           echo "Commit being built:"
           git log -1 --oneline
 
-      - name: Check versionCode in source
+      - name: Check versionCode and versionName
         run: |
-          echo "=== versionCode references ==="
-          grep -R "versionCode" . \
+          grep -R "versionCode\|versionName" . \
             --include="*.gradle" \
             --include="*.gradle.kts" \
             --exclude-dir=.gradle \
-            --exclude-dir=build \
-            || true
-
-          echo "=== versionName references ==="
-          grep -R "versionName" . \
-            --include="*.gradle" \
-            --include="*.gradle.kts" \
-            --exclude-dir=.gradle \
-            --exclude-dir=build \
-            || true
+            --exclude-dir=build || true
 
       - name: Build signed release APK and AAB
         env:
@@ -58,28 +48,23 @@ jobs:
         run: |
           ./gradlew assembleRelease bundleRelease
 
-      - name: Check generated APK and AAB
-        run: |
-          echo "=== APK files ==="
-          find app/build/outputs/apk -type f -print || true
-
-          echo "=== AAB files ==="
-          find app/build/outputs/bundle -type f -print || true
-
-      - name: Rename APK
+      - name: Rename APK and AAB
         run: |
           mv app/build/outputs/apk/release/app-release.apk \
-             app/build/outputs/apk/release/Skip-AI-v1.0.1.apk
+             app/build/outputs/apk/release/Skip-AI-v1.4.apk
 
-      - name: Rename AAB
-        run: |
           mv app/build/outputs/bundle/release/app-release.aab \
-             app/build/outputs/bundle/release/Skip-AI-v1.0.1.aab
+             app/build/outputs/bundle/release/Skip-AI-v1.4.aab
+
+      - name: Verify generated files
+        run: |
+          ls -lh app/build/outputs/apk/release/Skip-AI-v1.4.apk
+          ls -lh app/build/outputs/bundle/release/Skip-AI-v1.4.aab
 
       - name: Upload APK and AAB
         uses: actions/upload-artifact@v4
         with:
-          name: Skip-AI-v1.0.1
+          name: Skip-AI-v1.4
           path: |
-            app/build/outputs/apk/release/Skip-AI-v1.0.1.apk
-            app/build/outputs/bundle/release/Skip-AI-v1.0.1.aab
+            app/build/outputs/apk/release/Skip-AI-v1.4.apk
+            app/build/outputs/bundle/release/Skip-AI-v1.4.aab
