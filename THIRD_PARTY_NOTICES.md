@@ -1,91 +1,83 @@
 # Third-party software, native libraries, and model notices
 
-This file records third-party components identified in the `fdroid-preparation` branch. The MIT licence in [LICENSE](LICENSE) applies only to original Skip AI code; it does not relicense third-party software or model weights.
+The MIT licence in [LICENSE](LICENSE) applies only to original Skip AI code. Third-party components retain their own copyright notices and licence terms. This inventory reflects the dependencies declared in the current `fdroid-preparation` branch and the native-library provenance established during the Android/Termux build investigation.
 
-## Android application dependencies
+## Android and Java/Kotlin dependencies
 
-The following direct dependencies are declared in `app/build.gradle.kts` or `gradle/libs.versions.toml`.
+The following direct application dependencies are distributed under the Apache License 2.0 unless otherwise noted. Their transitive dependencies may have their own notices; the final release inventory should be checked against the resolved Gradle dependency graph.
 
-| Component | Declared version | Licence | Upstream |
+| Component | Version declared by this project | Licence | Source |
 |---|---:|---|---|
 | AndroidX Activity KTX | 1.13.0 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 | AndroidX AppCompat | 1.7.1 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 | AndroidX ConstraintLayout | 2.2.1 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 | Google Material Components for Android | 1.14.0 | Apache-2.0 | https://github.com/material-components/material-components-android |
-| Markwon Core | 4.6.2 | Apache-2.0 | https://github.com/noties/Markwon |
+| Markwon core | 4.6.2 | Apache-2.0 | https://github.com/noties/Markwon |
 | AndroidX Security Crypto | 1.1.0-alpha06 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
-| AndroidX Room Runtime | 2.8.1 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
+| AndroidX Room runtime and annotation processor | 2.8.1 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 | Airbnb Lottie for Android | 6.4.0 | Apache-2.0 | https://github.com/airbnb/lottie-android |
-
-The AndroidX and Material Components projects use the Apache License 2.0. Markwon and Lottie identify Apache-2.0 in their upstream project/release metadata.
 
 ### Test-only dependencies
 
-These are declared with Gradle's test configurations and are not intended to be packaged in the production APK:
+These are declared for tests and are not application runtime features:
 
-| Component | Declared version | Licence | Upstream |
+| Component | Version declared by this project | Licence | Source |
 |---|---:|---|---|
-| JUnit 4 | 4.13.2 | EPL-1.0 | https://github.com/junit-team/junit4 |
+| JUnit | 4.13.2 | EPL-1.0 | https://github.com/junit-team/junit4 |
 | AndroidX Test Ext JUnit | 1.3.0 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 | AndroidX Espresso Core | 3.7.0 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 
-Gradle/Android Gradle Plugin, the Foojay toolchain resolver, Android SDK/NDK build tools, and other build-time tools are not application runtime dependencies and are not included in the APK as application libraries.
+The Android Gradle Plugin (9.2.1), Foojay toolchain resolver (1.0.0), Gradle, CMake, and Android NDK are build tools, not app runtime libraries. Their own distribution terms apply to the build environment.
 
-**Transitive dependency note:** Gradle resolves additional transitive artifacts for the dependencies above. Their exact versions depend on the resolved dependency graph for the release build. Before a tagged release, generate and archive the resolved runtime dependency report and check its licence metadata; do not treat this direct-dependency list as a substitute for that release-specific report.
+## Native inference engine
 
-## Native inference engine and packaged native libraries
+Skip AI uses the upstream **llama.cpp** project and its **ggml** tensor backend.
 
-Skip AI uses llama.cpp and ggml for local GGUF inference. The JNI bridge in `app/src/main/cpp/qwen_native.cpp` is Skip AI project code and calls the llama.cpp API. The corresponding upstream headers are present under `app/src/main/cpp/llama-include/` and `app/src/main/cpp/ggml-include/`.
+- Upstream project: https://github.com/ggml-org/llama.cpp
+- Licence: MIT
+- Upstream copyright notice: Copyright (c) 2023-2026 The ggml authors (retain the notice supplied with the corresponding source revision).
+- Native build provenance: the checked-in ARM64 libraries were built in the Termux environment from the llama.cpp/ggml source package. The Termux package repository snapshot recorded during that build was commit `f805c57a2d0b7cc171e599303ce2040f6e1bfe15` (2026-09-25; package-repository change titled “llama: fix tensor split for fused qkv with uneven K/V head sizes (#29294)”).
+- The llama.cpp/ggml shared-library versions recorded from that build are ggml 0.25.3 and llama 0.5.0.
+- The app's JNI bridge, `qwen_native.cpp`, is project code; it calls the llama.cpp C API. The CMake configuration imports `libllama.so`, and `QwenBridge.kt` loads `libggml-base.so`, `libggml-cpu.so`, `libggml.so`, and `libllama.so`.
 
-- **Projects:** llama.cpp and ggml, https://github.com/ggml-org/llama.cpp
-- **Licence:** MIT
-- **Source/build provenance recorded by the developer:** Termux package repository commit `f805c57a2d0b7cc171e599303ce2040f6e1bfe15` (2026-09-25; commit message: “llama: fix tensor split for fused qkv with uneven K/V head sizes (#29294)”).
-- **Reported upstream library versions from that build:** ggml `0.25.3`; llama `0.5.0`.
-- **Android build:** the checked-in ARM64 libraries were produced for Android using NDK r29. The app currently packages only `arm64-v8a`.
-- **Upstream licence:** https://github.com/ggml-org/llama.cpp/blob/master/LICENSE
+The native library directory also contains the llama.cpp common and multimodal shared-library outputs (`libllama-common.so.0.5.0` and `libmtmd.so.0.5.0`, with their SONAME links). They originate from the same llama.cpp/ggml build and are MIT-licensed. They are not explicitly loaded by `QwenBridge.kt` or linked by the app's current CMake file; they are nevertheless listed here because they are present in the native-library directory and may be packaged.
 
-The native library files present in the ARM64 JNI library directory are the llama.cpp/ggml shared-library family and its C++ runtime:
+The directory also contains the versioned and unversioned SONAME files for ggml and llama (for example `libggml.so`, `libggml.so.0`, and `libggml.so.0.25.3`). These are names/SONAME variants of the same upstream libraries, not separate third-party projects.
 
-- `libggml-base.so`, `libggml-base.so.0`, `libggml-base.so.0.25.3`
-- `libggml-cpu.so`, `libggml-cpu.so.0`, `libggml-cpu.so.0.25.3`
-- `libggml.so`, `libggml.so.0`, `libggml.so.0.25.3`
-- `libllama.so`, `libllama.so.0`, `libllama.so.0.5.0`
-- `libllama-common.so.0`, `libllama-common.so.0.5.0`
-- `libmtmd.so.0`, `libmtmd.so.0.5.0`
-- `libc++_shared.so` — LLVM/NDK C++ shared runtime; Apache-2.0 with LLVM exceptions. See https://llvm.org/LICENSE.txt.
+### C++ runtime
 
-The versioned and unversioned llama.cpp/ggml filenames above are shared-library names from the same upstream native build, not separate application features. The llama.cpp/ggml components are MIT-licensed. The C++ runtime retains its own licence and notices.
+- `libc++_shared.so) is the LLVM libc++ shared C++ runtime supplied by the Android NDK.
+- Licence: Apache-2.0 with the LLVM Exceptions.
+- Upstream licence: https://llvm.org/LICENSE.txt
+- NDK information: https://developer.android.com/ndk
 
-The current `QwenBridge.kt` loads `ggml-base`, `ggml-cpu`, `ggml`, and `llama`; `CMakeLists.txt` imports `libllama.so` and links the Skip AI JNI bridge to it. The `libllama-common` and `libmtmd` files are present in the packaged native directory but are not explicitly loaded by this bridge. They are still disclosed here because they are distributed in the app.
+### OpenSSL libraries
 
-The current branch does not contain `libcrypto.so.3` or `libssl.so.3`; they are therefore not listed as packaged app libraries. Android platform libraries such as libc, libdl, libm, and liblog are provided by Android and are not third-party files bundled in this JNI directory.
+The Termux environment used during the native build also contained OpenSSL 3.6.5 (`libcrypto.so.3` and `libssl.so.3`). Those two files are **not present** in the current `fdroid-preparation` branch's `app/src/main/jniLibs/arm64-v8a/` directory and are therefore not listed as bundled APK libraries. Do not copy them back without first establishing that the app needs them and adding the corresponding OpenSSL notices.
 
-## Downloadable GGUF models
+## Optional GGUF models downloaded by the user
 
-The app offers these models as optional downloads. They are **not bundled in the APK** and are not covered by Skip AI's MIT licence. Each model is supplied by its model publisher; users download it from the linked model repository.
+Model weights are downloaded separately by the user at runtime; they are not bundled in the APK and are not covered by the Skip AI MIT licence. The app currently offers these model files in its model picker:
 
-| Model shown in Skip AI | Downloaded file | Publisher / source | Declared model licence |
+| App display name | Downloaded model | Model licence shown by the model publisher | Model repository |
 |---|---|---|---|
-| Qwen2.5-0.5B | `qwen2.5-0.5b-instruct-q4_k_m.gguf` | https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF | Apache-2.0 |
-| Qwen3-0.6B | `Qwen3-0.6B.Q4_K_M.gguf` | https://huggingface.co/QuantFactory/Qwen3-0.6B-GGUF | Apache-2.0 |
-| GRAFT-1B | `GRAFT-1B-SysPrompt-Q6_K.gguf` | https://huggingface.co/SmallAICreator/GRAFT-1B | Apache-2.0 |
-| GMiDo-1B | `GMiDo-1B-Q6_K.gguf` | https://huggingface.co/SmallAICreator/GMiDo-1B | Gemma Terms of Use (not Apache-2.0 or MIT) |
-| Qwen2.5-1.5B | `Qwen2.5-1.5B-Instruct-Q3_K_M.gguf` | https://huggingface.co/tensorblock/Qwen2.5-1.5B-Instruct-GGUF | Apache-2.0 |
+| Qwen2.5-0.5B | `qwen2.5-0.5b-instruct-q4_k_m.gguf` | Apache-2.0 | https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF |
+| Qwen3-0.6B | `Qwen3-0.6B.Q4_K_M.gguf` | Apache-2.0 | https://huggingface.co/QuantFactory/Qwen3-0.6B-GGUF |
+| GRAFT-1B | `GRAFT-1B-SysPrompt-Q6_K.gguf` | Apache-2.0 | https://huggingface.co/SmallAICreator/GRAFT-1B |
+| GMiDo-1B | `GMiDo-1B-Q6_K.gguf` | Gemma terms (not Apache-2.0 / MIT) | https://huggingface.co/SmallAICreator/GMiDo-1B |
+| Qwen2.5-1.5B | `Qwen2.5-1.5B-Instruct-Q3_K_M.gguf` | Apache-2.0 | https://huggingface.co/tensorblock/Qwen2.5-1.5B-Instruct-GGUF |
 
-Model licences and attribution must be read from the model cards and the original model terms, not inferred from the GGUF format or from the licence of llama.cpp. In particular, **GMiDo-1B is distributed under Google's Gemma Terms of Use and Gemma Prohibited Use Policy**; it is not an ordinary Apache-2.0 model. Its availability in the app must be specifically reviewed for F-Droid policy and user expectations. See https://ai.google.dev/gemma/terms and the GMiDo model card above.
+The model publisher's model card and licence must be reviewed at the time a model is downloaded or redistributed. In particular, GMiDo-1B is marked with the Gemma licence; users must follow Google's Gemma terms at https://ai.google.dev/gemma/terms. Do not describe Gemma-licensed weights as MIT- or Apache-licensed. The GRAFT-1B model card describes it as derived from Qwen3-1.7B and states Apache-2.0; its attribution and licence are separate from the app's code.
 
-The Qwen GGUF files are quantized distributions of Qwen models; the model repositories identify them as Apache-2.0. GRAFT-1B identifies itself as Apache-2.0 and describes its Qwen3 lineage. Keep the linked model cards available to users because publishers may update model files or terms.
+If Skip AI ever starts bundling model weights in a release, re-check each model's current terms, attribution requirements, redistribution rights, and F-Droid policy before including it.
 
-## Online AI service
+## Network service
 
-Skip AI can send selected text and prompts to OpenRouter when the user chooses online processing. OpenRouter is an external service, not a library bundled in the APK, and has its own terms and privacy policy: https://openrouter.ai/privacy. This service use is separate from the licences listed above.
+OpenRouter is an optional online inference service selected by the user. It is not bundled as a library. When online inference is used, selected text/prompts are sent to the configured provider; the provider's terms and privacy policy apply. The user supplies their own API key.
 
-## Licence texts
+## Attribution and release checks
 
-- MIT: https://opensource.org/license/mit
-- Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
-- Eclipse Public License 1.0: https://www.eclipse.org/legal/epl-v10.html
-- LLVM licence and exceptions: https://llvm.org/LICENSE.txt
-- Gemma Terms of Use: https://ai.google.dev/gemma/terms
-
-This inventory reflects the dependency declarations and model download URLs inspected on the `fdroid-preparation` branch, together with the native build provenance previously recorded by the developer. Recheck the resolved Gradle runtime graph, packaged APK contents, upstream model cards, and native binary directory for every release because dependency versions, download targets, and upstream terms can change.
+- Preserve the upstream licence and copyright notices when redistributing third-party code or binaries.
+- This file records direct Gradle dependencies. Before a release, generate and review the complete resolved runtime dependency list so transitive libraries are not missed.
+- Keep this notice with distributions that include the listed third-party components.
+- Re-check model publisher terms when model URLs or model versions change.
