@@ -15,22 +15,21 @@ val hasReleaseSigning = listOf(
 
 android {
     namespace = "community.india.hack.in.skipai"
+
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
         }
     }
-    packaging{
-        resources{
-            excludes += setOf(
 
+    packaging {
+        resources {
+            excludes += setOf(
                 "META-INF/INDEX.LIST",
                 "META-INF/DEPENDENCIES"
-
             )
         }
     }
-
 
     defaultConfig {
         applicationId = "community.india.hack.in.skipai"
@@ -38,11 +37,14 @@ android {
         targetSdk = 36
         versionCode = 5
         versionName = "1.4"
-         ndk {
+
+        ndk {
             abiFilters += "arm64-v8a"
         }
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
@@ -63,7 +65,7 @@ android {
     buildTypes {
         release {
             // Use the configured release key when credentials are available.
-            // Debug builds and unsigned release builds must not require signing secrets.
+            // Debug builds do not require release signing secrets.
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -73,7 +75,6 @@ android {
             }
         }
     }
-}
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -82,7 +83,7 @@ android {
 }
 
 dependencies {
-     implementation(libs.activity.ktx)
+    implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
@@ -93,10 +94,10 @@ dependencies {
 
     implementation("io.noties.markwon:core:4.6.2")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
-    implementation ("androidx.room:room-runtime:2.8.1")
-    annotationProcessor ("androidx.room:room-compiler:2.8.1")
+    implementation("androidx.room:room-runtime:2.8.1")
+    annotationProcessor("androidx.room:room-compiler:2.8.1")
 
-//    implementation("dev.ffmpegkit-maintained:llama-android:0.1.1")
+    // implementation("dev.ffmpegkit-maintained:llama-android:0.1.1")
 
     implementation("com.airbnb.android:lottie:6.4.0")
     implementation("com.google.mediapipe:tasks-genai:0.10.24")
