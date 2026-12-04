@@ -2,7 +2,6 @@ package community.india.hack.`in`.skipai
 
 import android.R.id.message
 import android.content.Context
-import android.util.Log
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -49,7 +48,6 @@ object QwenBridge {
                 )
 
             } catch (e: Exception) {
-                Log.e("QWEN", "Generation error", e)
                 callback.onError(e.toString())
             }
         }
@@ -83,7 +81,6 @@ object QwenBridge {
                 )
 
             } catch (e: Exception) {
-                Log.e("QWEN", "Chat generation error", e)
                 callback.onError(e.toString())
             }
         }
