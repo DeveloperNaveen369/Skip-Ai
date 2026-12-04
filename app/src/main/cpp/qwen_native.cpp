@@ -1,6 +1,4 @@
 #include <jni.h>
-#include <android/log.h>
-
 #include <vector>
 #include <string>
 #include <cstring>
@@ -10,9 +8,6 @@
 #include "llama.h"
 #include <unordered_map>
 #include <string>
-#define TAG "TERMUX_LLAMA"
-
-
 static std::atomic<bool> g_generating(false);
 static llama_model *g_model = nullptr;
 static bool g_backend_initialized = false;
@@ -86,14 +81,7 @@ static void sendError(
         const char *message
 ) {
 
-    __android_log_print(
-            ANDROID_LOG_ERROR,
-            TAG,
-            "%s",
-            message
-    );
-
-    if (callback == nullptr ||
+        if (callback == nullptr ||
         onErrorMethod == nullptr) {
         return;
     }
@@ -164,14 +152,7 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeGenerate(
             );
 
 
-    __android_log_print(
-            ANDROID_LOG_INFO,
-            TAG,
-            "Starting Qwen inference test..."
-    );
-
-
-    /*
+        /*
      * Initialize backend only once.
      */
     if (!g_backend_initialized) {
@@ -180,12 +161,7 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeGenerate(
 
         g_backend_initialized = true;
 
-        __android_log_print(
-                ANDROID_LOG_INFO,
-                TAG,
-                "Qwen backend initialized"
-        );
-    }
+            }
 
 
     const char *model_path =
@@ -200,13 +176,7 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeGenerate(
      */
     if (g_model == nullptr) {
 
-        __android_log_print(
-                ANDROID_LOG_INFO,
-                TAG,
-                "Loading Qwen model..."
-        );
-
-        llama_model_params model_params =
+                llama_model_params model_params =
                 llama_model_default_params();
 
         g_model =
@@ -218,13 +188,7 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeGenerate(
 
         if (!g_model) {
 
-            __android_log_print(
-                    ANDROID_LOG_ERROR,
-                    TAG,
-                    "Qwen model load FAILED"
-            );
-
-            env->ReleaseStringUTFChars(
+                        env->ReleaseStringUTFChars(
                     modelPath,
                     model_path
             );
@@ -240,33 +204,15 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeGenerate(
         }
 
 
-        __android_log_print(
-                ANDROID_LOG_INFO,
-                TAG,
-                "Qwen model loaded successfully"
-        );
+            } else {
 
-    } else {
-
-        __android_log_print(
-                ANDROID_LOG_INFO,
-                TAG,
-                "Qwen model already loaded - reusing"
-        );
-    }
+            }
 
 
     llama_model *model = g_model;
 
 
-    __android_log_print(
-            ANDROID_LOG_INFO,
-            TAG,
-            "Qwen model loaded successfully"
-    );
-
-
-    /*
+        /*
      * Create a fresh context for this request.
      */
     llama_context_params ctx_params =
@@ -300,15 +246,7 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeGenerate(
             ).count();
 
 
-    __android_log_print(
-            ANDROID_LOG_INFO,
-            TAG,
-            "CONTEXT CREATED IN %.3f SEC",
-            contextSeconds
-    );
-
-
-    if (!ctx) {
+        if (!ctx) {
 
         env->ReleaseStringUTFChars(
                 modelPath,
@@ -397,15 +335,7 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeGenerate(
      */
     if (n_tokens <= 0) {
 
-        __android_log_print(
-                ANDROID_LOG_ERROR,
-                TAG,
-                "TOKENIZATION FAILED: %d",
-                n_tokens
-        );
-
-
-        llama_free(ctx);
+                llama_free(ctx);
 
 
         env->ReleaseStringUTFChars(
@@ -433,15 +363,7 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeGenerate(
     tokens.resize(n_tokens);
 
 
-    __android_log_print(
-            ANDROID_LOG_INFO,
-            TAG,
-            "PROMPT TOKENS: %d",
-            n_tokens
-    );
-
-
-    /*
+        /*
      * Create batch.
      */
     llama_batch batch =
@@ -517,15 +439,7 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeGenerate(
             ).count();
 
 
-    __android_log_print(
-            ANDROID_LOG_INFO,
-            TAG,
-            "PROMPT DECODE IN %.3f SEC",
-            promptSeconds
-    );
-
-
-    /*
+        /*
      * Sampler.
      */
     llama_sampler_chain_params sampler_params =
@@ -665,14 +579,7 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeGenerate(
          */
         if (llama_decode(ctx, batch) != 0) {
 
-            __android_log_print(
-                    ANDROID_LOG_ERROR,
-                    TAG,
-                    "GENERATION DECODE FAILED"
-            );
-
-
-            llama_batch_free(batch);
+                        llama_batch_free(batch);
 
             llama_sampler_free(sampler);
 
@@ -721,25 +628,7 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeGenerate(
             : 0.0;
 
 
-    __android_log_print(
-            ANDROID_LOG_INFO,
-            TAG,
-            "GENERATED %d TOKENS IN %.2f SEC = %.2f TOK/S",
-            generated,
-            seconds,
-            tok_per_sec
-    );
-
-
-    __android_log_print(
-            ANDROID_LOG_INFO,
-            TAG,
-            "RESPONSE: %s",
-            response.c_str()
-    );
-
-
-    /*
+            /*
      * Generation completed successfully.
      * Send the complete response to Kotlin.
      */
@@ -839,13 +728,6 @@ Java_community_india_hack_in_skipai_QwenBridge_nativeChatGenerate(
         jobject callback) {
                 const char* version = llama_version();
 
-__android_log_print(
-        ANDROID_LOG_INFO,
-        "QwenNative",
-        "llama.cpp version: %s",
-        version
-);
-
     if (g_generating.exchange(true)) {
         sendError(
                 env,
@@ -923,25 +805,14 @@ __android_log_print(
 
         g_backend_initialized = true;
 
-        __android_log_print(
-                ANDROID_LOG_INFO,
-                TAG,
-                "Qwen backend initialized"
-        );
-    }
+            }
 
     /*
      * Load the shared model once.
      */
     if (g_model == nullptr) {
 
-        __android_log_print(
-                ANDROID_LOG_INFO,
-                TAG,
-                "Loading Qwen model..."
-        );
-
-        llama_model_params model_params =
+                llama_model_params model_params =
                 llama_model_default_params();
 
         g_model =
@@ -977,12 +848,7 @@ __android_log_print(
             return;
         }
 
-        __android_log_print(
-                ANDROID_LOG_INFO,
-                TAG,
-                "Qwen model loaded successfully"
-        );
-    }
+            }
 
     llama_model *model = g_model;
 
@@ -1056,14 +922,7 @@ __android_log_print(
 
         sessionIt = result.first;
 
-        __android_log_print(
-                ANDROID_LOG_INFO,
-                TAG,
-                "Created native chat session: %s",
-                sessionId.c_str()
-        );
-
-        /*
+                /*
          * Restore the complete conversation history.
          *
          * The history already contains the current user message
@@ -1156,14 +1015,7 @@ __android_log_print(
             return;
         }
 
-        __android_log_print(
-                ANDROID_LOG_INFO,
-                TAG,
-                "Restoring chat history: %d tokens",
-                n_history
-        );
-
-        llama_batch historyBatch =
+                llama_batch historyBatch =
                 llama_batch_init(
                         ctx_params.n_batch,
                         0,
@@ -1521,16 +1373,7 @@ __android_log_print(
 
     llama_sampler_free(sampler);
 
-    __android_log_print(
-            ANDROID_LOG_INFO,
-            TAG,
-            "CHAT %s: generated %d tokens, n_past=%d",
-            sessionId.c_str(),
-            generated,
-            session.n_past
-    );
-
-    /*
+        /*
      * Tell Java/Kotlin that generation is complete.
      */
     if (callback != nullptr &&

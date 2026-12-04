@@ -2,6 +2,17 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+val releaseKeystoreFile = System.getenv("KEYSTORE_FILE")
+val releaseKeystorePassword = System.getenv("KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("KEY_ALIAS")
+val releaseKeyPassword = System.getenv("KEY_PASSWORD")
+val hasReleaseSigning = listOf(
+    releaseKeystoreFile,
+    releaseKeystorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "community.india.hack.in.skipai"
     compileSdk {
@@ -39,23 +50,29 @@ android {
     }
 
     signingConfigs {
-    create("release") {
-        storeFile = file(System.getenv("KEYSTORE_FILE"))
-        storePassword = System.getenv("KEYSTORE_PASSWORD")
-        keyAlias = System.getenv("KEY_ALIAS")
-        keyPassword = System.getenv("KEY_PASSWORD")
-    }
-}
-
-buildTypes {
-    release {
-        signingConfig = signingConfigs.getByName("release")
-
-        optimization {
-            enable = false
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseKeystoreFile!!)
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
-}
+
+    buildTypes {
+        release {
+            // Keep developer/CI signing when credentials are supplied.
+            // Without credentials, produce an unsigned APK for F-Droid to sign.
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+
+            optimization {
+                enable = false
+            }
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -81,5 +98,4 @@ dependencies {
 //    implementation("dev.ffmpegkit-maintained:llama-android:0.1.1")
 
     implementation("com.airbnb.android:lottie:6.4.0")
-    implementation("com.google.mediapipe:tasks-genai:0.10.24")
 }

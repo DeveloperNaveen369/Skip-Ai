@@ -3,14 +3,9 @@ package community.india.hack.in.skipai.manager;
 import android.content.Context;
 import android.util.Log;
 
-import com.google.mediapipe.tasks.genai.llminference.LlmInference;
-import com.google.mediapipe.tasks.genai.llminference.LlmInferenceSession;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 
-import community.india.hack.in.skipai.SkipAiApplication;
 import community.india.hack.in.skipai.UserSettings;
 
 public class OfflineAiManager {

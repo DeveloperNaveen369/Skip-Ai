@@ -1,19 +1,25 @@
-# Gradle
+# Gradle and Android build output
 .gradle/
-build/
-!gradle/wrapper/gradle-wrapper.jar
+**/build/
+**/.cxx/
+.externalNativeBuild/
+.cxx/
+local.properties
 
 # Android Studio
 .idea/
 *.iml
 
-# Local configuration
-local.properties
-
-# Build outputs
-**/build/
+# Generated packages
 *.apk
 *.aab
+*.ap_
+*.dex
+
+# Local signing material and secrets
+*.jks
+*.keystore
+keystore.properties
 
 # OS files
 .DS_Store

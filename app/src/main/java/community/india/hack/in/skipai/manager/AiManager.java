@@ -38,7 +38,6 @@ public class AiManager {
     }
     public void getResponse(Context context, AiOptions opctions , String selectedText , AiManagerLIstener lIstener){
             String prompt = PromptBuilder.getPrompt(opctions,selectedText,context);
-        Log.d("prompt",prompt);
         offlineMode = user.getOfflinemode();
 
         if (offlineMode){

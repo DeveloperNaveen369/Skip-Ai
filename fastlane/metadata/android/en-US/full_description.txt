@@ -1,0 +1,25 @@
+Skip AI brings AI assistance into the apps you already use.
+
+Select text in a supported app and open a floating toolbar to run quick actions without switching to a separate chatbot.
+
+Features
+• Ask AI about selected text.
+• Summarize long content.
+• Simplify difficult text.
+• Translate selected text.
+• Generate or improve writing.
+• Use Chat Mode for regular conversations.
+• Run supported GGUF language models locally with llama.cpp.
+• Configure OpenRouter for online AI requests.
+
+Privacy and processing
+Skip AI offers local and online processing modes. With a locally installed model, prompts are processed on the device. When online processing is selected, prompts and selected text are sent to the configured provider and its privacy policy applies. Model downloads require an internet connection.
+
+Permissions
+Skip AI uses Android Accessibility Service to detect text-selection events in supported apps and display quick actions. It also needs display-over-other-apps permission for the floating assistant and internet access for model downloads and online AI.
+
+Limitations
+AI output depends on the selected model and device. Smaller local models may produce inaccurate or incomplete translations and writing suggestions. Always review generated content.
+
+Accessibility
+Accessibility access is used for text-selection detection. Skip AI does not use clipboard monitoring as its text-selection mechanism.
