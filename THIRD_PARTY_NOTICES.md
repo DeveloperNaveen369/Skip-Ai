@@ -27,7 +27,7 @@ These are declared for tests and are not application runtime features:
 | AndroidX Test Ext JUnit | 1.3.0 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 | AndroidX Espresso Core | 3.7.0 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 
-The Android Gradle Plugin (9.2.1), Foojay toolchain resolver (1.0.0), Gradle, CMake, and Android NDK are build tools, not app runtime libraries. Their own distribution terms apply to the build environment.
+The Android Gradle Plugin (9.2.1), Foojay toolchain resolver (1.0.0), Gradle, CMake, and Android NDK are build tools, not app runtime libraries. Their own distribution terms apply to the build environment. The version-catalog entries for AndroidX Core KTX (1.17.0) and DataStore Preferences (1.2.0) are not included in the application dependency list in the current app module, so they are not listed as shipped runtime dependencies.
 
 ## Native inference engine
 
@@ -46,7 +46,7 @@ The directory also contains the versioned and unversioned SONAME files for ggml 
 
 ### C++ runtime
 
-- `libc++_shared.so) is the LLVM libc++ shared C++ runtime supplied by the Android NDK.
+- `libc++_shared.so` is the LLVM libc++ shared C++ runtime supplied by the Android NDK.
 - Licence: Apache-2.0 with the LLVM Exceptions.
 - Upstream licence: https://llvm.org/LICENSE.txt
 - NDK information: https://developer.android.com/ndk
@@ -67,7 +67,7 @@ Model weights are downloaded separately by the user at runtime; they are not bun
 | GMiDo-1B | `GMiDo-1B-Q6_K.gguf` | Gemma terms (not Apache-2.0 / MIT) | https://huggingface.co/SmallAICreator/GMiDo-1B |
 | Qwen2.5-1.5B | `Qwen2.5-1.5B-Instruct-Q3_K_M.gguf` | Apache-2.0 | https://huggingface.co/tensorblock/Qwen2.5-1.5B-Instruct-GGUF |
 
-The model publisher's model card and licence must be reviewed at the time a model is downloaded or redistributed. In particular, GMiDo-1B is marked with the Gemma licence; users must follow Google's Gemma terms at https://ai.google.dev/gemma/terms. Do not describe Gemma-licensed weights as MIT- or Apache-licensed. The GRAFT-1B model card describes it as derived from Qwen3-1.7B and states Apache-2.0; its attribution and licence are separate from the app's code.
+The model publisher's model card and licence must be reviewed at the time a model is downloaded or redistributed. The links above identify the exact repositories configured in the current model picker; they are the primary references for each model's licence and attribution. In particular, GMiDo-1B is marked with the Gemma licence; users must follow Google's Gemma terms at https://ai.google.dev/gemma/terms. Do not describe Gemma-licensed weights as MIT- or Apache-licensed. The GRAFT-1B model card describes it as derived from Qwen3-1.7B and states Apache-2.0; its attribution and licence are separate from the app's code.
 
 If Skip AI ever starts bundling model weights in a release, re-check each model's current terms, attribution requirements, redistribution rights, and F-Droid policy before including it.
 
