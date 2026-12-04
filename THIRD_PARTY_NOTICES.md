@@ -36,7 +36,7 @@ Skip AI uses the upstream **llama.cpp** project and its **ggml** tensor backend.
 - Upstream project: https://github.com/ggml-org/llama.cpp
 - Licence: MIT
 - Upstream copyright notice: Copyright (c) 2023-2026 The ggml authors (retain the notice supplied with the corresponding source revision).
-- Native build provenance: the checked-in ARM64 libraries were built in the Termux environment from the llama.cpp/ggml source package. The Termux package repository snapshot recorded during that build was commit `f805c57a2d0b7cc171e599303ce2040f6e1bfe15` (2026-09-25; package-repository change titled “llama: fix tensor split for fused qkv with uneven K/V head sizes (#29294)”).
+- Native build provenance: the checked-in ARM64 libraries were built in the Termux environment from the llama.cpp/ggml source package. The upstream llama.cpp source revision used for that Termux build was `f805c57a2d0b7cc171e599303ce2040f6e1bfe15` (2026-09-25; “llama: fix tensor split for fused qkv with uneven K/V head sizes”, PR #29294). This is a llama.cpp source commit, not a Termux package-repository commit.
 - The llama.cpp/ggml shared-library versions recorded from that build are ggml 0.25.3 and llama 0.5.0.
 - The app's JNI bridge, `qwen_native.cpp`, is project code; it calls the llama.cpp C API. The CMake configuration imports `libllama.so`, and `QwenBridge.kt` loads `libggml-base.so`, `libggml-cpu.so`, `libggml.so`, and `libllama.so`.
 
